@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Status Perangkat - Anggota Keluarga</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Sidebar Navigation (Desktop) -->
+        <nav class="sidebar-nav">
+            <div class="sidebar-nav-header">
+                <div class="sidebar-nav-title">🏠 Smart Home</div>
+                <div class="sidebar-nav-subtitle">Control System</div>
+            </div>
+            
+            <div class="sidebar-user-info">
+                <div class="sidebar-user-name" id="sidebarUserName">Anggota Keluarga</div>
+                <div class="sidebar-user-role">Anggota Keluarga</div>
+            </div>
+            
+            <div class="sidebar-nav-items">
+                <a href="user-dashboard.html" class="sidebar-nav-item" data-page="dashboard">
+                    <span class="sidebar-nav-item-icon">🏠</span>
+                    <span>Beranda</span>
+                </a>
+                <a href="user-devices.html" class="sidebar-nav-item" data-page="devices">
+                    <span class="sidebar-nav-item-icon">🎛️</span>
+                    <span>Kontrol Perangkat</span>
+                </a>
+                <a href="user-status.html" class="sidebar-nav-item active" data-page="status">
+                    <span class="sidebar-nav-item-icon">📊</span>
+                    <span>Status Perangkat</span>
+                </a>
+            </div>
+            
+            <div class="sidebar-nav-divider"></div>
+            
+            <div class="sidebar-nav-footer">
+                <a href="#" class="sidebar-nav-item" id="sidebarLogoutBtn">
+                    <span class="sidebar-nav-item-icon">🚪</span>
+                    <span>Logout</span>
+                </a>
+            </div>
+        </nav>
+        
+        <div class="dashboard-main">
+            <div class="dashboard-header">
+                <h1>📊 Status Perangkat</h1>
+                <p>Monitor status semua perangkat rumah</p>
+            </div>
+            
+            <div class="dashboard-content">
+            <!-- Summary Card -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-value" id="totalDevices">12</div>
+                    <div class="stat-label">Total Perangkat</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="activeDevices">8</div>
+                    <div class="stat-label">Aktif</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="inactiveDevices">4</div>
+                    <div class="stat-label">Tidak Aktif</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="healthStatus">98%</div>
+                    <div class="stat-label">Kesehatan Sistem</div>
+                </div>
+            </div>
+            
+            <!-- Status Table -->
+            <div class="card" style="padding: 0; overflow: hidden;">
+                <div class="card-header" style="margin-bottom: 0;">
+                    <div class="card-title">
+                        <span class="card-icon">📋</span>
+                        Daftar Status Perangkat
+                    </div>
+                </div>
+                <div class="table-container">
+                    <table id="statusTable">
+                        <thead>
+                            <tr>
+                                <th>No</th>
+                                <th>Perangkat</th>
+                                <th>Status</th>
+                                <th>Mode</th>
+                                <th>Terakhir Update</th>
+                            </tr>
+                        </thead>
+                        <tbody id="statusTableBody">
+                            <!-- Data will be filled by JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <!-- Refresh Button -->
+            <div class="card">
+                <button class="btn btn-secondary" id="refreshStatusBtn" style="width: 100%;">
+                    <span class="btn-icon">🔄</span>
+                    Refresh Status
+                </button>
+            </div>
+            </div>
+        </div>
+        
+        <!-- Bottom Navigation (Mobile) -->
+        <nav class="bottom-nav">
+            <div class="nav-items">
+                <a href="user-dashboard.html" class="nav-item" data-page="dashboard">
+                    <span class="nav-item-icon">🏠</span>
+                    <span class="nav-item-label">Beranda</span>
+                </a>
+                <a href="user-devices.html" class="nav-item" data-page="devices">
+                    <span class="nav-item-icon">🎛️</span>
+                    <span class="nav-item-label">Perangkat</span>
+                </a>
+                <a href="user-status.html" class="nav-item active" data-page="status">
+                    <span class="nav-item-icon">📊</span>
+                    <span class="nav-item-label">Status</span>
+                </a>
+                <a href="#" class="nav-item" id="logoutBtn">
+                    <span class="nav-item-icon">🚪</span>
+                    <span class="nav-item-label">Logout</span>
+                </a>
+            </div>
+        </nav>
+    </div>
+    
+    <script src="js/auth.js"></script>
+    <script src="js/navigation.js"></script>
+    <script src="js/simulation.js"></script>
+    <script>
+        // Check auth
+        if (sessionStorage.getItem('isLoggedIn') !== 'true' || sessionStorage.getItem('userRole') !== 'user') {
+            window.location.href = 'index.html';
+        }
+        
+        // Set user name
+        const userName = sessionStorage.getItem('userName') || 'Anggota Keluarga';
+        document.getElementById('sidebarUserName').textContent = userName;
+        
+        // Sidebar logout
+        document.getElementById('sidebarLogoutBtn').addEventListener('click', function(e) {
+            e.preventDefault();
+            if (confirm('Apakah Anda yakin ingin logout?')) {
+                logout();
+            }
+        });
+        
+        // Device data (same as user-devices.html)
+        const allDevices = [
+            { id: 1, name: 'Lampu Ruang Tamu', icon: '💡', status: true, hasMode: false },
+            { id: 2, name: 'Lampu Kamar Tidur', icon: '💡', status: true, hasMode: false },
+            { id: 3, name: 'AC Ruang Tamu', icon: '❄️', status: true, hasMode: true, mode: 'auto' },
+            { id: 4, name: 'AC Kamar Tidur', icon: '❄️', status: true, hasMode: true, mode: 'cool' },
+            { id: 5, name: 'Kipas Dapur', icon: '🌀', status: false, hasMode: true, mode: 'low' },
+            { id: 6, name: 'TV Ruang Tamu', icon: '📺', status: true, hasMode: false },
+            { id: 7, name: 'Kulkas', icon: '🧊', status: true, hasMode: false },
+            { id: 8, name: 'Mesin Cuci', icon: '🔧', status: false, hasMode: true, mode: 'normal' },
+            { id: 9, name: 'Lampu Teras', icon: '💡', status: true, hasMode: false },
+            { id: 10, name: 'Lampu Kamar Mandi', icon: '💡', status: false, hasMode: false },
+            { id: 11, name: 'Pemanas Air', icon: '🔥', status: true, hasMode: false },
+            { id: 12, name: 'Pintu Garasi', icon: '🚪', status: false, hasMode: false }
+        ];
+        
+        // Load status data
+        function loadStatusData() {
+            // Load from localStorage if available
+            const savedDevices = localStorage.getItem('devices');
+            let devices = [...allDevices];
+            
+            if (savedDevices) {
+                const parsed = JSON.parse(savedDevices);
+                devices.forEach(device => {
+                    const saved = parsed.find(d => d.id === device.id);
+                    if (saved) {
+                        device.status = saved.status;
+                        if (saved.mode) device.mode = saved.mode;
+                    }
+                });
+            }
+            
+            // Update stats
+            const active = devices.filter(d => d.status).length;
+            const inactive = devices.filter(d => !d.status).length;
+            
+            document.getElementById('totalDevices').textContent = devices.length;
+            document.getElementById('activeDevices').textContent = active;
+            document.getElementById('inactiveDevices').textContent = inactive;
+            document.getElementById('healthStatus').textContent = 
+                Math.round((active / devices.length) * 100) + '%';
+            
+            // Render table
+            const tbody = document.getElementById('statusTableBody');
+            tbody.innerHTML = '';
+            
+            devices.forEach((device, index) => {
+                const row = document.createElement('tr');
+                const now = new Date();
+                const minutesAgo = Math.floor(Math.random() * 30);
+                const lastUpdate = new Date(now.getTime() - minutesAgo * 60000);
+                
+                row.innerHTML = `
+                    <td>${index + 1}</td>
+                    <td>
+                        <span style="font-size: 1.2rem; margin-right: var(--spacing-xs);">${device.icon}</span>
+                        ${device.name}
+                    </td>
+                    <td>
+                        <span class="device-status ${device.status ? 'status-on' : 'status-off'}">
+                            ${device.status ? 'ON' : 'OFF'}
+                        </span>
+                    </td>
+                    <td>
+                        ${device.hasMode ? (device.mode || '-') : '-'}
+                    </td>
+                    <td style="font-size: 0.85rem; color: var(--text-secondary);">
+                        ${lastUpdate.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })}
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+        
+        // Refresh button
+        document.getElementById('refreshStatusBtn').addEventListener('click', function() {
+            const btn = this;
+            btn.innerHTML = '<span class="loading"></span> Memuat...';
+            btn.disabled = true;
+            
+            setTimeout(() => {
+                loadStatusData();
+                btn.innerHTML = '<span class="btn-icon">🔄</span> Refresh Status';
+                btn.disabled = false;
+            }, 500);
+        });
+        
+        // Initial load
+        loadStatusData();
+        
+        // Auto refresh every 10 seconds
+        setInterval(loadStatusData, 10000);
+    </script>
+</body>
+</html>
+

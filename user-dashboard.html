@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Beranda - Anggota Keluarga</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Sidebar Navigation (Desktop) -->
+        <nav class="sidebar-nav">
+            <div class="sidebar-nav-header">
+                <div class="sidebar-nav-title">🏠 Smart Home</div>
+                <div class="sidebar-nav-subtitle">Control System</div>
+            </div>
+            
+            <div class="sidebar-user-info">
+                <div class="sidebar-user-name" id="sidebarUserName">Anggota Keluarga</div>
+                <div class="sidebar-user-role">Anggota Keluarga</div>
+            </div>
+            
+            <div class="sidebar-nav-items">
+                <a href="user-dashboard.html" class="sidebar-nav-item active" data-page="dashboard">
+                    <span class="sidebar-nav-item-icon">🏠</span>
+                    <span>Beranda</span>
+                </a>
+                <a href="user-devices.html" class="sidebar-nav-item" data-page="devices">
+                    <span class="sidebar-nav-item-icon">🎛️</span>
+                    <span>Kontrol Perangkat</span>
+                </a>
+                <a href="user-status.html" class="sidebar-nav-item" data-page="status">
+                    <span class="sidebar-nav-item-icon">📊</span>
+                    <span>Status Perangkat</span>
+                </a>
+            </div>
+            
+            <div class="sidebar-nav-divider"></div>
+            
+            <div class="sidebar-nav-footer">
+                <a href="#" class="sidebar-nav-item" id="sidebarLogoutBtn">
+                    <span class="sidebar-nav-item-icon">🚪</span>
+                    <span>Logout</span>
+                </a>
+            </div>
+        </nav>
+        
+        <div class="dashboard-main">
+            <div class="dashboard-header">
+                <h1>🏠 Beranda</h1>
+                <p>Selamat datang, <span id="userName"></span></p>
+            </div>
+            
+            <div class="dashboard-content">
+            <!-- Status Card -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">
+                        <span class="card-icon">🏡</span>
+                        Status Rumah
+                    </div>
+                </div>
+                <div class="card-body">
+                    <p style="margin-bottom: var(--spacing-sm);">
+                        <strong>Status:</strong> 
+                        <span class="badge badge-normal">Aktif</span>
+                    </p>
+                    <p style="margin-bottom: var(--spacing-sm);">
+                        <strong>Perangkat Aktif:</strong> 
+                        <span style="color: var(--accent-primary); font-weight: 600;">8 dari 12</span>
+                    </p>
+                    <p>
+                        <strong>Mode:</strong> 
+                        <span style="color: var(--accent-success);">Otomatis</span>
+                    </p>
+                </div>
+            </div>
+            
+            <!-- Voltage Card -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">
+                        <span class="card-icon">⚡</span>
+                        Tegangan Listrik
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div style="text-align: center; padding: var(--spacing-md) 0;">
+                        <div style="font-size: 3rem; font-weight: 700; color: var(--accent-primary); margin-bottom: var(--spacing-xs);" id="voltageDisplay">
+                            220.0
+                        </div>
+                        <div style="color: var(--text-secondary); margin-bottom: var(--spacing-sm);">Volt</div>
+                        <div>
+                            <span id="voltageStatusBadge" class="badge badge-normal">Normal</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Quick Actions -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">
+                        <span class="card-icon">🚀</span>
+                        Akses Cepat
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--spacing-sm);">
+                        <a href="user-devices.html" class="btn btn-secondary" style="text-decoration: none; text-align: center;">
+                            <span class="btn-icon">🎛️</span>
+                            Kontrol Perangkat
+                        </a>
+                        <a href="user-status.html" class="btn btn-secondary" style="text-decoration: none; text-align: center;">
+                            <span class="btn-icon">📊</span>
+                            Status Perangkat
+                        </a>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Recent Activity -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">
+                        <span class="card-icon">📝</span>
+                        Aktivitas Terkini
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div style="display: flex; flex-direction: column; gap: var(--spacing-sm);">
+                        <div style="display: flex; justify-content: space-between; align-items: center; padding: var(--spacing-xs) 0; border-bottom: 1px solid rgba(0, 212, 255, 0.1);">
+                            <div>
+                                <div style="font-weight: 500; color: var(--text-primary);">Lampu Ruang Tamu</div>
+                                <div style="font-size: 0.85rem; color: var(--text-secondary);">Dinyalakan 5 menit lalu</div>
+                            </div>
+                            <span class="badge badge-normal">ON</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; align-items: center; padding: var(--spacing-xs) 0; border-bottom: 1px solid rgba(0, 212, 255, 0.1);">
+                            <div>
+                                <div style="font-weight: 500; color: var(--text-primary);">AC Kamar Tidur</div>
+                                <div style="font-size: 0.85rem; color: var(--text-secondary);">Diatur ke mode Auto 10 menit lalu</div>
+                            </div>
+                            <span class="badge badge-normal">ON</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; align-items: center; padding: var(--spacing-xs) 0;">
+                            <div>
+                                <div style="font-weight: 500; color: var(--text-primary);">Kipas Dapur</div>
+                                <div style="font-size: 0.85rem; color: var(--text-secondary);">Dimatikan 15 menit lalu</div>
+                            </div>
+                            <span class="badge status-off">OFF</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            </div>
+        </div>
+        
+        <!-- Bottom Navigation (Mobile) -->
+        <nav class="bottom-nav">
+            <div class="nav-items">
+                <a href="user-dashboard.html" class="nav-item active" data-page="dashboard">
+                    <span class="nav-item-icon">🏠</span>
+                    <span class="nav-item-label">Beranda</span>
+                </a>
+                <a href="user-devices.html" class="nav-item" data-page="devices">
+                    <span class="nav-item-icon">🎛️</span>
+                    <span class="nav-item-label">Perangkat</span>
+                </a>
+                <a href="user-status.html" class="nav-item" data-page="status">
+                    <span class="nav-item-icon">📊</span>
+                    <span class="nav-item-label">Status</span>
+                </a>
+                <a href="#" class="nav-item" id="logoutBtn">
+                    <span class="nav-item-icon">🚪</span>
+                    <span class="nav-item-label">Logout</span>
+                </a>
+            </div>
+        </nav>
+    </div>
+    
+    <script src="js/auth.js"></script>
+    <script src="js/navigation.js"></script>
+    <script src="js/simulation.js"></script>
+    <script>
+        // Check auth
+        if (sessionStorage.getItem('isLoggedIn') !== 'true' || sessionStorage.getItem('userRole') !== 'user') {
+            window.location.href = 'index.html';
+        }
+        
+        // Set user name
+        const userName = sessionStorage.getItem('userName') || 'Anggota Keluarga';
+        document.getElementById('userName').textContent = userName;
+        document.getElementById('sidebarUserName').textContent = userName;
+        
+        // Sidebar logout
+        document.getElementById('sidebarLogoutBtn').addEventListener('click', function(e) {
+            e.preventDefault();
+            if (confirm('Apakah Anda yakin ingin logout?')) {
+                logout();
+            }
+        });
+        
+        // Update voltage display
+        function updateVoltage() {
+            const voltage = getCurrentVoltage();
+            document.getElementById('voltageDisplay').textContent = voltage.toFixed(1);
+            
+            const status = getVoltageStatus(voltage);
+            const badge = document.getElementById('voltageStatusBadge');
+            badge.textContent = status.label;
+            badge.className = 'badge ' + status.class;
+        }
+        
+        // Initial update
+        updateVoltage();
+        
+        // Update every 3 seconds
+        setInterval(updateVoltage, 3000);
+    </script>
+</body>
+</html>
+

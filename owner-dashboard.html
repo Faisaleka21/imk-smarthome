@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Pemilik Rumah</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Sidebar Navigation (Desktop) -->
+        <nav class="sidebar-nav">
+            <div class="sidebar-nav-header">
+                <div class="sidebar-nav-title">🏠 Smart Home</div>
+                <div class="sidebar-nav-subtitle">Control System</div>
+            </div>
+            
+            <div class="sidebar-user-info">
+                <div class="sidebar-user-name" id="sidebarUserName">Pemilik Rumah</div>
+                <div class="sidebar-user-role">Pemilik Rumah</div>
+            </div>
+            
+            <div class="sidebar-nav-items">
+                <a href="owner-dashboard.html" class="sidebar-nav-item active" data-page="dashboard">
+                    <span class="sidebar-nav-item-icon">🏠</span>
+                    <span>Dashboard</span>
+                </a>
+                <a href="owner-energy.html" class="sidebar-nav-item" data-page="energy">
+                    <span class="sidebar-nav-item-icon">⚡</span>
+                    <span>Laporan Energi</span>
+                </a>
+                <a href="owner-schedule.html" class="sidebar-nav-item" data-page="schedule">
+                    <span class="sidebar-nav-item-icon">📅</span>
+                    <span>Jadwal Tegangan</span>
+                </a>
+            </div>
+            
+            <div class="sidebar-nav-divider"></div>
+            
+            <div class="sidebar-nav-footer">
+                <a href="#" class="sidebar-nav-item" id="sidebarLogoutBtn">
+                    <span class="sidebar-nav-item-icon">🚪</span>
+                    <span>Logout</span>
+                </a>
+            </div>
+        </nav>
+        
+        <div class="dashboard-main">
+            <div class="dashboard-header">
+                <h1>🏠 Dashboard Pemilik Rumah</h1>
+                <p>Selamat datang, <span id="userName"></span></p>
+            </div>
+            
+            <div class="dashboard-content">
+            <!-- Stats Cards -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-value" id="currentVoltage">220</div>
+                    <div class="stat-label">Tegangan (V)</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="dailyEnergy">45.2</div>
+                    <div class="stat-label">Energi Hari Ini (kWh)</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="monthlyEnergy">1,245</div>
+                    <div class="stat-label">Energi Bulan Ini (kWh)</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="activeDevices">8</div>
+                    <div class="stat-label">Perangkat Aktif</div>
+                </div>
+            </div>
+            
+            <!-- Voltage Chart -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">
+                        <span class="card-icon">📊</span>
+                        Grafik Tegangan Listrik Real-time
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="chart-container">
+                        <canvas id="voltageChart"></canvas>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Quick Actions -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">
+                        <span class="card-icon">⚡</span>
+                        Ringkasan Energi
+                    </div>
+                </div>
+                <div class="card-body">
+                    <p style="margin-bottom: var(--spacing-sm);">
+                        <strong>Status:</strong> 
+                        <span id="voltageStatus" class="badge badge-normal">Normal</span>
+                    </p>
+                    <p style="margin-bottom: var(--spacing-sm);">
+                        <strong>Rata-rata Tegangan:</strong> 
+                        <span id="avgVoltage">220.5 V</span>
+                    </p>
+                    <p>
+                        <strong>Biaya Estimasi Bulan Ini:</strong> 
+                        <span style="color: var(--accent-primary); font-weight: 600;">Rp 1,245,000</span>
+                    </p>
+                </div>
+            </div>
+            </div>
+        </div>
+        
+        <!-- Bottom Navigation (Mobile) -->
+        <nav class="bottom-nav">
+            <div class="nav-items">
+                <a href="owner-dashboard.html" class="nav-item active" data-page="dashboard">
+                    <span class="nav-item-icon">🏠</span>
+                    <span class="nav-item-label">Dashboard</span>
+                </a>
+                <a href="owner-energy.html" class="nav-item" data-page="energy">
+                    <span class="nav-item-icon">⚡</span>
+                    <span class="nav-item-label">Energi</span>
+                </a>
+                <a href="owner-schedule.html" class="nav-item" data-page="schedule">
+                    <span class="nav-item-icon">📅</span>
+                    <span class="nav-item-label">Jadwal</span>
+                </a>
+                <a href="#" class="nav-item" id="logoutBtn">
+                    <span class="nav-item-icon">🚪</span>
+                    <span class="nav-item-label">Logout</span>
+                </a>
+            </div>
+        </nav>
+    </div>
+    
+    <script src="js/auth.js"></script>
+    <script src="js/navigation.js"></script>
+    <script src="js/simulation.js"></script>
+    <script>
+        // Check auth
+        if (sessionStorage.getItem('isLoggedIn') !== 'true' || sessionStorage.getItem('userRole') !== 'owner') {
+            window.location.href = 'index.html';
+        }
+        
+        // Set user name
+        const userName = sessionStorage.getItem('userName') || 'Pemilik Rumah';
+        document.getElementById('userName').textContent = userName;
+        document.getElementById('sidebarUserName').textContent = userName;
+        
+        // Sidebar logout
+        document.getElementById('sidebarLogoutBtn').addEventListener('click', function(e) {
+            e.preventDefault();
+            if (confirm('Apakah Anda yakin ingin logout?')) {
+                logout();
+            }
+        });
+        
+        // Initialize voltage chart
+        setTimeout(() => {
+            initVoltageChart();
+        }, 100);
+        
+        // Update voltage display
+        setInterval(() => {
+            const voltage = getCurrentVoltage();
+            document.getElementById('currentVoltage').textContent = voltage.toFixed(1);
+            
+            const status = getVoltageStatus(voltage);
+            const statusEl = document.getElementById('voltageStatus');
+            statusEl.textContent = status.label;
+            statusEl.className = 'badge ' + status.class;
+        }, 2000);
+        
+        // Update average voltage
+        setInterval(() => {
+            if (voltageData.length > 0) {
+                const avg = voltageData.reduce((sum, d) => sum + d.voltage, 0) / voltageData.length;
+                document.getElementById('avgVoltage').textContent = avg.toFixed(1) + ' V';
+            }
+        }, 3000);
+    </script>
+</body>
+</html>
+

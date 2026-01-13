@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kontrol Perangkat - Anggota Keluarga</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Sidebar Navigation (Desktop) -->
+        <nav class="sidebar-nav">
+            <div class="sidebar-nav-header">
+                <div class="sidebar-nav-title">🏠 Smart Home</div>
+                <div class="sidebar-nav-subtitle">Control System</div>
+            </div>
+            
+            <div class="sidebar-user-info">
+                <div class="sidebar-user-name" id="sidebarUserName">Anggota Keluarga</div>
+                <div class="sidebar-user-role">Anggota Keluarga</div>
+            </div>
+            
+            <div class="sidebar-nav-items">
+                <a href="user-dashboard.html" class="sidebar-nav-item" data-page="dashboard">
+                    <span class="sidebar-nav-item-icon">🏠</span>
+                    <span>Beranda</span>
+                </a>
+                <a href="user-devices.html" class="sidebar-nav-item active" data-page="devices">
+                    <span class="sidebar-nav-item-icon">🎛️</span>
+                    <span>Kontrol Perangkat</span>
+                </a>
+                <a href="user-status.html" class="sidebar-nav-item" data-page="status">
+                    <span class="sidebar-nav-item-icon">📊</span>
+                    <span>Status Perangkat</span>
+                </a>
+            </div>
+            
+            <div class="sidebar-nav-divider"></div>
+            
+            <div class="sidebar-nav-footer">
+                <a href="#" class="sidebar-nav-item" id="sidebarLogoutBtn">
+                    <span class="sidebar-nav-item-icon">🚪</span>
+                    <span>Logout</span>
+                </a>
+            </div>
+        </nav>
+        
+        <div class="dashboard-main">
+            <div class="dashboard-header">
+                <h1>🎛️ Kontrol Perangkat</h1>
+                <p>Kelola perangkat rumah pintar Anda</p>
+            </div>
+            
+            <div class="dashboard-content">
+            <!-- Device Grid -->
+            <div class="device-grid" id="deviceGrid">
+                <!-- Devices will be added by JavaScript -->
+            </div>
+            
+            <!-- Save Button -->
+            <div class="card" style="margin-top: var(--spacing-lg);">
+                <button class="btn" id="saveBtn">
+                    <span class="btn-icon">💾</span>
+                    Simpan Perubahan
+                </button>
+            </div>
+            </div>
+        </div>
+        
+        <!-- Bottom Navigation (Mobile) -->
+        <nav class="bottom-nav">
+            <div class="nav-items">
+                <a href="user-dashboard.html" class="nav-item" data-page="dashboard">
+                    <span class="nav-item-icon">🏠</span>
+                    <span class="nav-item-label">Beranda</span>
+                </a>
+                <a href="user-devices.html" class="nav-item active" data-page="devices">
+                    <span class="nav-item-icon">🎛️</span>
+                    <span class="nav-item-label">Perangkat</span>
+                </a>
+                <a href="user-status.html" class="nav-item" data-page="status">
+                    <span class="nav-item-icon">📊</span>
+                    <span class="nav-item-label">Status</span>
+                </a>
+                <a href="#" class="nav-item" id="logoutBtn">
+                    <span class="nav-item-icon">🚪</span>
+                    <span class="nav-item-label">Logout</span>
+                </a>
+            </div>
+        </nav>
+    </div>
+    
+    <script src="js/auth.js"></script>
+    <script src="js/navigation.js"></script>
+    <script src="js/simulation.js"></script>
+    <script>
+        // Check auth
+        if (sessionStorage.getItem('isLoggedIn') !== 'true' || sessionStorage.getItem('userRole') !== 'user') {
+            window.location.href = 'index.html';
+        }
+        
+        // Set user name
+        const userName = sessionStorage.getItem('userName') || 'Anggota Keluarga';
+        document.getElementById('sidebarUserName').textContent = userName;
+        
+        // Sidebar logout
+        document.getElementById('sidebarLogoutBtn').addEventListener('click', function(e) {
+            e.preventDefault();
+            if (confirm('Apakah Anda yakin ingin logout?')) {
+                logout();
+            }
+        });
+        
+        // Device data
+        const devices = [
+            {
+                id: 1,
+                name: 'Lampu Ruang Tamu',
+                icon: '💡',
+                status: true,
+                hasMode: false
+            },
+            {
+                id: 2,
+                name: 'Lampu Kamar Tidur',
+                icon: '💡',
+                status: true,
+                hasMode: false
+            },
+            {
+                id: 3,
+                name: 'AC Ruang Tamu',
+                icon: '❄️',
+                status: true,
+                hasMode: true,
+                mode: 'auto'
+            },
+            {
+                id: 4,
+                name: 'AC Kamar Tidur',
+                icon: '❄️',
+                status: true,
+                hasMode: true,
+                mode: 'cool'
+            },
+            {
+                id: 5,
+                name: 'Kipas Dapur',
+                icon: '🌀',
+                status: false,
+                hasMode: true,
+                mode: 'low'
+            },
+            {
+                id: 6,
+                name: 'TV Ruang Tamu',
+                icon: '📺',
+                status: true,
+                hasMode: false
+            },
+            {
+                id: 7,
+                name: 'Kulkas',
+                icon: '🧊',
+                status: true,
+                hasMode: false
+            },
+            {
+                id: 8,
+                name: 'Mesin Cuci',
+                icon: '🔧',
+                status: false,
+                hasMode: true,
+                mode: 'normal'
+            }
+        ];
+        
+        // Load devices from localStorage if available
+        const savedDevices = localStorage.getItem('devices');
+        if (savedDevices) {
+            const parsed = JSON.parse(savedDevices);
+            devices.forEach(device => {
+                const saved = parsed.find(d => d.id === device.id);
+                if (saved) {
+                    device.status = saved.status;
+                    if (saved.mode) device.mode = saved.mode;
+                }
+            });
+        }
+        
+        // Render devices
+        function renderDevices() {
+            const grid = document.getElementById('deviceGrid');
+            grid.innerHTML = '';
+            
+            devices.forEach(device => {
+                const card = document.createElement('div');
+                card.className = 'device-card';
+                card.innerHTML = `
+                    <div class="device-header">
+                        <div>
+                            <div class="device-name">
+                                <span style="font-size: 1.5rem; margin-right: var(--spacing-xs);">${device.icon}</span>
+                                ${device.name}
+                            </div>
+                        </div>
+                        <span class="device-status ${device.status ? 'status-on' : 'status-off'}">
+                            ${device.status ? 'ON' : 'OFF'}
+                        </span>
+                    </div>
+                    <div class="device-controls">
+                        <div class="control-row">
+                            <span class="control-label">Status</span>
+                            <label class="toggle-switch">
+                                <input type="checkbox" ${device.status ? 'checked' : ''} 
+                                       onchange="toggleDevice(${device.id}, this.checked)">
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                        ${device.hasMode ? `
+                            <div class="control-row">
+                                <span class="control-label">Mode</span>
+                                <select onchange="changeMode(${device.id}, this.value)" 
+                                        style="padding: 0.5rem; background: var(--bg-secondary); border: 1px solid rgba(0, 212, 255, 0.3); border-radius: var(--radius-sm); color: var(--text-primary); font-size: 0.9rem;">
+                                    <option value="auto" ${device.mode === 'auto' ? 'selected' : ''}>Auto</option>
+                                    <option value="cool" ${device.mode === 'cool' ? 'selected' : ''}>Cool</option>
+                                    <option value="low" ${device.mode === 'low' ? 'selected' : ''}>Low</option>
+                                    <option value="normal" ${device.mode === 'normal' ? 'selected' : ''}>Normal</option>
+                                </select>
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+        
+        // Toggle device
+        window.toggleDevice = function(id, status) {
+            const device = devices.find(d => d.id === id);
+            if (device) {
+                device.status = status;
+                updateDeviceStatus(id);
+            }
+        };
+        
+        // Change mode
+        window.changeMode = function(id, mode) {
+            const device = devices.find(d => d.id === id);
+            if (device) {
+                device.mode = mode;
+            }
+        };
+        
+        // Update device status display
+        function updateDeviceStatus(id) {
+            const device = devices.find(d => d.id === id);
+            if (device) {
+                renderDevices();
+            }
+        }
+        
+        // Save changes
+        document.getElementById('saveBtn').addEventListener('click', function() {
+            // Save to localStorage
+            localStorage.setItem('devices', JSON.stringify(devices));
+            
+            // Show notification
+            showNotification('Perubahan berhasil disimpan!', 'success');
+            
+            // Button feedback
+            const btn = this;
+            const originalText = btn.innerHTML;
+            btn.innerHTML = '<span class="btn-icon">✓</span> Tersimpan!';
+            btn.style.background = 'linear-gradient(135deg, var(--accent-success), var(--accent-primary))';
+            
+            setTimeout(() => {
+                btn.innerHTML = originalText;
+                btn.style.background = '';
+            }, 2000);
+        });
+        
+        // Show notification
+        function showNotification(message, type = 'success') {
+            const notification = document.createElement('div');
+            notification.className = `notification notification-${type}`;
+            notification.textContent = message;
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.remove();
+            }, 3000);
+        }
+        
+        // Initial render
+        renderDevices();
+    </script>
+</body>
+</html>
+

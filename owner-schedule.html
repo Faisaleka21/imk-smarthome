@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jadwal Tegangan - Pemilik Rumah</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Sidebar Navigation (Desktop) -->
+        <nav class="sidebar-nav">
+            <div class="sidebar-nav-header">
+                <div class="sidebar-nav-title">🏠 Smart Home</div>
+                <div class="sidebar-nav-subtitle">Control System</div>
+            </div>
+            
+            <div class="sidebar-user-info">
+                <div class="sidebar-user-name" id="sidebarUserName">Pemilik Rumah</div>
+                <div class="sidebar-user-role">Pemilik Rumah</div>
+            </div>
+            
+            <div class="sidebar-nav-items">
+                <a href="owner-dashboard.html" class="sidebar-nav-item" data-page="dashboard">
+                    <span class="sidebar-nav-item-icon">🏠</span>
+                    <span>Dashboard</span>
+                </a>
+                <a href="owner-energy.html" class="sidebar-nav-item" data-page="energy">
+                    <span class="sidebar-nav-item-icon">⚡</span>
+                    <span>Laporan Energi</span>
+                </a>
+                <a href="owner-schedule.html" class="sidebar-nav-item active" data-page="schedule">
+                    <span class="sidebar-nav-item-icon">📅</span>
+                    <span>Jadwal Tegangan</span>
+                </a>
+            </div>
+            
+            <div class="sidebar-nav-divider"></div>
+            
+            <div class="sidebar-nav-footer">
+                <a href="#" class="sidebar-nav-item" id="sidebarLogoutBtn">
+                    <span class="sidebar-nav-item-icon">🚪</span>
+                    <span>Logout</span>
+                </a>
+            </div>
+        </nav>
+        
+        <div class="dashboard-main">
+            <div class="dashboard-header">
+                <h1>📅 Jadwal / Riwayat Tegangan</h1>
+                <p>Riwayat monitoring tegangan listrik</p>
+            </div>
+            
+            <div class="dashboard-content">
+            <!-- Info Card -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">
+                        <span class="card-icon">ℹ️</span>
+                        Informasi
+                    </div>
+                </div>
+                <div class="card-body">
+                    <p style="color: var(--text-secondary); font-size: 0.9rem;">
+                        Tabel di bawah menampilkan riwayat tegangan listrik dalam 20 jam terakhir. 
+                        Status <span class="badge badge-normal">Normal</span> menunjukkan tegangan dalam rentang aman (210-230V).
+                    </p>
+                </div>
+            </div>
+            
+            <!-- Schedule Table -->
+            <div class="card" style="padding: 0; overflow: hidden;">
+                <div class="card-header" style="margin-bottom: 0;">
+                    <div class="card-title">
+                        <span class="card-icon">📊</span>
+                        Riwayat Tegangan
+                    </div>
+                </div>
+                <div class="table-container">
+                    <table id="scheduleTable">
+                        <thead>
+                            <tr>
+                                <th>No</th>
+                                <th>Waktu</th>
+                                <th>Tegangan (V)</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="scheduleTableBody">
+                            <!-- Data akan diisi oleh JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <!-- Refresh Button -->
+            <div class="card">
+                <button class="btn btn-secondary" id="refreshBtn" style="width: 100%;">
+                    <span class="btn-icon">🔄</span>
+                    Refresh Data
+                </button>
+            </div>
+            </div>
+        </div>
+        
+        <!-- Bottom Navigation (Mobile) -->
+        <nav class="bottom-nav">
+            <div class="nav-items">
+                <a href="owner-dashboard.html" class="nav-item" data-page="dashboard">
+                    <span class="nav-item-icon">🏠</span>
+                    <span class="nav-item-label">Dashboard</span>
+                </a>
+                <a href="owner-energy.html" class="nav-item" data-page="energy">
+                    <span class="nav-item-icon">⚡</span>
+                    <span class="nav-item-label">Energi</span>
+                </a>
+                <a href="owner-schedule.html" class="nav-item active" data-page="schedule">
+                    <span class="nav-item-icon">📅</span>
+                    <span class="nav-item-label">Jadwal</span>
+                </a>
+                <a href="#" class="nav-item" id="logoutBtn">
+                    <span class="nav-item-icon">🚪</span>
+                    <span class="nav-item-label">Logout</span>
+                </a>
+            </div>
+        </nav>
+    </div>
+    
+    <script src="js/auth.js"></script>
+    <script src="js/navigation.js"></script>
+    <script src="js/simulation.js"></script>
+    <script>
+        // Check auth
+        if (sessionStorage.getItem('isLoggedIn') !== 'true' || sessionStorage.getItem('userRole') !== 'owner') {
+            window.location.href = 'index.html';
+        }
+        
+        // Set user name
+        const userName = sessionStorage.getItem('userName') || 'Pemilik Rumah';
+        document.getElementById('sidebarUserName').textContent = userName;
+        
+        // Sidebar logout
+        document.getElementById('sidebarLogoutBtn').addEventListener('click', function(e) {
+            e.preventDefault();
+            if (confirm('Apakah Anda yakin ingin logout?')) {
+                logout();
+            }
+        });
+        
+        // Load schedule data
+        function loadScheduleData() {
+            const schedule = generateScheduleData();
+            const tbody = document.getElementById('scheduleTableBody');
+            
+            tbody.innerHTML = '';
+            
+            schedule.forEach((item, index) => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${index + 1}</td>
+                    <td>${item.waktu}</td>
+                    <td>${item.tegangan.toFixed(1)}</td>
+                    <td><span class="badge ${item.status.class}">${item.status.label}</span></td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+        
+        // Refresh button
+        document.getElementById('refreshBtn').addEventListener('click', function() {
+            this.innerHTML = '<span class="loading"></span> Memuat...';
+            this.disabled = true;
+            
+            setTimeout(() => {
+                loadScheduleData();
+                this.innerHTML = '<span class="btn-icon">🔄</span> Refresh Data';
+                this.disabled = false;
+            }, 500);
+        });
+        
+        // Initial load
+        loadScheduleData();
+        
+        // Auto refresh every 30 seconds
+        setInterval(loadScheduleData, 30000);
+    </script>
+</body>
+</html>
+

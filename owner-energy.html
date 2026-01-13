@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Laporan Energi - Pemilik Rumah</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Sidebar Navigation (Desktop) -->
+        <nav class="sidebar-nav">
+            <div class="sidebar-nav-header">
+                <div class="sidebar-nav-title">🏠 Smart Home</div>
+                <div class="sidebar-nav-subtitle">Control System</div>
+            </div>
+            
+            <div class="sidebar-user-info">
+                <div class="sidebar-user-name" id="sidebarUserName">Pemilik Rumah</div>
+                <div class="sidebar-user-role">Pemilik Rumah</div>
+            </div>
+            
+            <div class="sidebar-nav-items">
+                <a href="owner-dashboard.html" class="sidebar-nav-item" data-page="dashboard">
+                    <span class="sidebar-nav-item-icon">🏠</span>
+                    <span>Dashboard</span>
+                </a>
+                <a href="owner-energy.html" class="sidebar-nav-item active" data-page="energy">
+                    <span class="sidebar-nav-item-icon">⚡</span>
+                    <span>Laporan Energi</span>
+                </a>
+                <a href="owner-schedule.html" class="sidebar-nav-item" data-page="schedule">
+                    <span class="sidebar-nav-item-icon">📅</span>
+                    <span>Jadwal Tegangan</span>
+                </a>
+            </div>
+            
+            <div class="sidebar-nav-divider"></div>
+            
+            <div class="sidebar-nav-footer">
+                <a href="#" class="sidebar-nav-item" id="sidebarLogoutBtn">
+                    <span class="sidebar-nav-item-icon">🚪</span>
+                    <span>Logout</span>
+                </a>
+            </div>
+        </nav>
+        
+        <div class="dashboard-main">
+            <div class="dashboard-header">
+                <h1>⚡ Laporan Penggunaan Energi</h1>
+                <p>Monitor konsumsi energi rumah Anda</p>
+            </div>
+            
+            <div class="dashboard-content">
+            <!-- Filter -->
+            <div class="card">
+                <div class="filter-group">
+                    <select id="periodSelect">
+                        <option value="daily">Harian</option>
+                        <option value="weekly">Mingguan</option>
+                        <option value="monthly">Bulanan</option>
+                    </select>
+                    <button class="btn btn-secondary" id="showReportBtn">
+                        <span class="btn-icon">📊</span>
+                        Tampilkan
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Energy Chart -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">
+                        <span class="card-icon">📈</span>
+                        Grafik Konsumsi Energi
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="chart-container">
+                        <canvas id="energyChart"></canvas>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Energy Summary -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">
+                        <span class="card-icon">📋</span>
+                        Ringkasan
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--spacing-md);">
+                        <div>
+                            <p style="color: var(--text-secondary); margin-bottom: var(--spacing-xs);">Total Konsumsi</p>
+                            <p style="font-size: 1.5rem; font-weight: 600; color: var(--accent-primary);" id="totalConsumption">0 kWh</p>
+                        </div>
+                        <div>
+                            <p style="color: var(--text-secondary); margin-bottom: var(--spacing-xs);">Rata-rata</p>
+                            <p style="font-size: 1.5rem; font-weight: 600; color: var(--accent-success);" id="averageConsumption">0 kWh</p>
+                        </div>
+                        <div>
+                            <p style="color: var(--text-secondary); margin-bottom: var(--spacing-xs);">Biaya Estimasi</p>
+                            <p style="font-size: 1.5rem; font-weight: 600; color: var(--accent-warning);" id="estimatedCost">Rp 0</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            </div>
+        </div>
+        
+        <!-- Bottom Navigation (Mobile) -->
+        <nav class="bottom-nav">
+            <div class="nav-items">
+                <a href="owner-dashboard.html" class="nav-item" data-page="dashboard">
+                    <span class="nav-item-icon">🏠</span>
+                    <span class="nav-item-label">Dashboard</span>
+                </a>
+                <a href="owner-energy.html" class="nav-item active" data-page="energy">
+                    <span class="nav-item-icon">⚡</span>
+                    <span class="nav-item-label">Energi</span>
+                </a>
+                <a href="owner-schedule.html" class="nav-item" data-page="schedule">
+                    <span class="nav-item-icon">📅</span>
+                    <span class="nav-item-label">Jadwal</span>
+                </a>
+                <a href="#" class="nav-item" id="logoutBtn">
+                    <span class="nav-item-icon">🚪</span>
+                    <span class="nav-item-label">Logout</span>
+                </a>
+            </div>
+        </nav>
+    </div>
+    
+    <script src="js/auth.js"></script>
+    <script src="js/navigation.js"></script>
+    <script src="js/simulation.js"></script>
+    <script>
+        // Check auth
+        if (sessionStorage.getItem('isLoggedIn') !== 'true' || sessionStorage.getItem('userRole') !== 'owner') {
+            window.location.href = 'index.html';
+        }
+        
+        // Set user name
+        const userName = sessionStorage.getItem('userName') || 'Pemilik Rumah';
+        document.getElementById('sidebarUserName').textContent = userName;
+        
+        // Sidebar logout
+        document.getElementById('sidebarLogoutBtn').addEventListener('click', function(e) {
+            e.preventDefault();
+            if (confirm('Apakah Anda yakin ingin logout?')) {
+                logout();
+            }
+        });
+        
+        let energyChartCtx = null;
+        let currentPeriod = 'daily';
+        
+        // Draw energy chart
+        function drawEnergyChart(data) {
+            const canvas = document.getElementById('energyChart');
+            if (!canvas) return;
+            
+            const ctx = canvas.getContext('2d');
+            const container = canvas.parentElement;
+            
+            canvas.width = container.clientWidth - 40;
+            canvas.height = 250;
+            
+            energyChartCtx = ctx;
+            
+            const width = canvas.width;
+            const height = canvas.height;
+            const padding = 50;
+            const chartWidth = width - padding * 2;
+            const chartHeight = height - padding * 2;
+            
+            ctx.clearRect(0, 0, width, height);
+            
+            if (!data || !data.labels || data.labels.length === 0) return;
+            
+            const maxValue = Math.max(...data.values, 1);
+            const barWidth = chartWidth / data.labels.length;
+            
+            // Draw grid
+            ctx.strokeStyle = 'rgba(0, 212, 255, 0.1)';
+            ctx.lineWidth = 1;
+            
+            for (let i = 0; i <= 5; i++) {
+                const y = padding + (chartHeight / 5) * i;
+                ctx.beginPath();
+                ctx.moveTo(padding, y);
+                ctx.lineTo(width - padding, y);
+                ctx.stroke();
+            }
+            
+            // Draw bars
+            data.values.forEach((value, index) => {
+                const barHeight = (value / maxValue) * chartHeight;
+                const x = padding + barWidth * index + barWidth * 0.1;
+                const y = padding + chartHeight - barHeight;
+                
+                // Gradient
+                const gradient = ctx.createLinearGradient(0, y, 0, padding + chartHeight);
+                gradient.addColorStop(0, '#00d4ff');
+                gradient.addColorStop(1, '#7b2cbf');
+                
+                ctx.fillStyle = gradient;
+                ctx.fillRect(x, y, barWidth * 0.8, barHeight);
+            });
+            
+            // Draw labels
+            ctx.fillStyle = '#b0b8c4';
+            ctx.font = '11px sans-serif';
+            ctx.textAlign = 'center';
+            
+            data.labels.forEach((label, index) => {
+                const x = padding + barWidth * index + barWidth / 2;
+                ctx.save();
+                ctx.translate(x, height - padding + 15);
+                ctx.rotate(-Math.PI / 4);
+                ctx.fillText(label, 0, 0);
+                ctx.restore();
+            });
+            
+            // Y-axis labels
+            ctx.textAlign = 'right';
+            for (let i = 0; i <= 5; i++) {
+                const value = (maxValue / 5) * (5 - i);
+                const y = padding + (chartHeight / 5) * i;
+                ctx.fillText(value.toFixed(1), padding - 10, y + 4);
+            }
+        }
+        
+        // Load report
+        function loadReport(period) {
+            const data = generateEnergyReport(period);
+            drawEnergyChart(data);
+            
+            // Update summary
+            const total = data.values.reduce((sum, val) => sum + val, 0);
+            const average = total / data.values.length;
+            const cost = total * 1000; // Rp 1000 per kWh
+            
+            document.getElementById('totalConsumption').textContent = total.toFixed(2) + ' kWh';
+            document.getElementById('averageConsumption').textContent = average.toFixed(2) + ' kWh';
+            document.getElementById('estimatedCost').textContent = 'Rp ' + cost.toLocaleString('id-ID');
+        }
+        
+        // Event listeners
+        document.getElementById('showReportBtn').addEventListener('click', function() {
+            currentPeriod = document.getElementById('periodSelect').value;
+            loadReport(currentPeriod);
+        });
+        
+        // Initial load
+        loadReport('daily');
+        
+        // Resize handler
+        window.addEventListener('resize', function() {
+            if (currentPeriod) {
+                loadReport(currentPeriod);
+            }
+        });
+    </script>
+</body>
+</html>
+
